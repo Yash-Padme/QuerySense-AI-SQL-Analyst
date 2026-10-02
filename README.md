@@ -633,7 +633,4 @@ This project is licensed under the **MIT License**. See [LICENSE](./LICENSE) for
 
 **Built with LangChain, FastAPI, Next.js, and Groq**
 
-
-[Report Bug](https://github.com/hirdeshds/ai-sql-analyst/issues) · [Request Feature](https://github.com/hirdeshds/ai-sql-analyst/issues)
-
 </div>
