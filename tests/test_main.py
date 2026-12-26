@@ -149,7 +149,8 @@ def test_analytics_db_is_read_only_and_hides_chat_tables():
 
 
 def test_optimizer_detects_sqlite_full_table_scan():
-    output = analyze_query_performance.invoke({"sql_query": "SELECT * FROM orders WHERE customer_id = 1"})
+    # Filter on an unindexed column so SQLite must perform a full SCAN on both company.db and blinkit_demo.db
+    output = analyze_query_performance.invoke({"sql_query": "SELECT * FROM orders WHERE total_amount > 10"})
     assert "Raw Plan Analysis" in output
     assert "Detected full table scan on: orders" in output
 

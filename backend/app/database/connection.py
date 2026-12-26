@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.engine import Engine
 from langchain_community.utilities import SQLDatabase
 
@@ -126,12 +126,20 @@ def get_engine() -> Engine:
 
 
 def get_db_connection() -> SQLDatabase:
-    """Return the cached singleton LangChain SQLDatabase excluding internal chat tables."""
+    """Return the cached singleton LangChain SQLDatabase excluding existing internal chat tables."""
     global _sql_db_instance
     if _sql_db_instance is None:
+        engine = get_engine()
+        inspector = inspect(engine)
+        existing = set(inspector.get_table_names())
+        try:
+            existing |= set(inspector.get_view_names())
+        except Exception:
+            pass
+        present_internal = [t for t in INTERNAL_TABLES if t in existing]
         _sql_db_instance = SQLDatabase(
-            engine=get_engine(),
-            ignore_tables=list(INTERNAL_TABLES),
+            engine=engine,
+            ignore_tables=present_internal if present_internal else None,
         )
     return _sql_db_instance
 

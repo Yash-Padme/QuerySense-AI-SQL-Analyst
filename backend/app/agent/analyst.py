@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from dotenv import load_dotenv
+from sqlalchemy import inspect
 from langchain.agents import AgentExecutor, create_openai_tools_agent
 from langchain_community.agent_toolkits import SQLDatabaseToolkit
 from langchain_community.utilities import SQLDatabase
@@ -62,10 +63,20 @@ def _glossary_signature() -> int:
 
 
 def _make_role_scoped_db(role: str) -> SQLDatabase:
-    """Create a read-only SQLDatabase exposing only the tables/views allowed for `role`."""
+    """Create a read-only SQLDatabase exposing only existing tables/views allowed for `role`."""
     policy = get_role_policy(role)
     engine = get_engine()
-    allowed = list(policy.allowed_tables)
+    inspector = inspect(engine)
+    existing = set(inspector.get_table_names())
+    try:
+        existing |= set(inspector.get_view_names())
+    except Exception:
+        pass
+
+    allowed = [t for t in policy.allowed_tables if t in existing]
+    if not allowed:
+        return get_db_connection()
+
     return SQLDatabase(
         engine=engine,
         include_tables=allowed,
@@ -271,5 +282,5 @@ def run_structured_analyst_chat(
     return structured
 
 
-# Default backwards-compatible singleton runtime reference
-analyst_agent_runtime = initialize_analyst_agent(DEFAULT_ROLE)
+# Lazily initialized on first request (after FastAPI lifespan seeds/prepares the DB)
+analyst_agent_runtime = None
