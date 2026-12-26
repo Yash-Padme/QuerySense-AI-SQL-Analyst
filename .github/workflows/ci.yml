@@ -34,19 +34,15 @@ jobs:
 
       - name: Lint with flake8
         run: |
-          # Stop the build if there are Python syntax errors or undefined names
-          flake8 backend --count --select=E9,F63,F7,F82 --show-source --statistics
-          # Exit-zero treats all errors as warnings.
-          flake8 backend --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
+          flake8 backend --exclude=backend/ai_sql,backend/venv,backend/.venv --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 backend --exclude=backend/ai_sql,backend/venv,backend/.venv --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
 
       - name: Run Pytest Test Suite
         env:
           PYTHONPATH: backend
           GROQ_API_KEY: "gsk_dummy_key_for_ci_testing_1234567890"
         run: |
-          pytest
-
-
+          pytest -v
 
   frontend-ci:
     name: Frontend CI (Next.js & TypeScript)
@@ -55,8 +51,6 @@ jobs:
     strategy:
       matrix:
         node-version: ['22', '24']
-
-
 
     defaults:
       run:
@@ -76,9 +70,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-
       - name: Run ESLint
         run: npm run lint
+
+      - name: Type-check TypeScript
+        run: npx tsc --noEmit
 
       - name: Build Next.js project
         run: npm run build

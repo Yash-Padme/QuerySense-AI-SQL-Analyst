@@ -1,15 +1,44 @@
-version: '3.8'
-
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: querysense
+      POSTGRES_PASSWORD: querysense_dev_password
+      POSTGRES_DB: company_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/app/database/postgres_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U querysense -d company_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ai-analyst-network
+
   backend:
     build:
       context: ./backend
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     environment:
       - PYTHONUNBUFFERED=1
+      # Default local volume uses SQLite; switch DATABASE_URL below once psycopg is installed in image:
+      # DATABASE_URL=postgresql://querysense:querysense_dev_password@postgres:5432/company_db
+      - DATABASE_URL=sqlite:///data/company.db
+      - CHAT_HISTORY_DB_PATH=/app/data/chat_history.db
+      - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      - DEMO_MODE=true
     volumes:
-      - ./backend:/app/backend
+      - ./backend:/app
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
     command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     networks:
       - ai-analyst-network
@@ -21,11 +50,14 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
     depends_on:
       - backend
     networks:
       - ai-analyst-network
+
+volumes:
+  postgres_data:
 
 networks:
   ai-analyst-network:

@@ -3,3 +3,7 @@
 __pycache__/
 .next/
 node_modules/
+ai_sql/
+venv/
+.venv/
+data/chat_history.db

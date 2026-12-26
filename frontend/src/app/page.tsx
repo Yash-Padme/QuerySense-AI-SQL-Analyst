@@ -1,690 +1,168 @@
-// 'use client'
-
-// import { useState, useRef, useEffect } from 'react'
-// import { useAnalystChat } from '@/lib/hooks'
-// import { ChatInterface } from '@/components/ChatInterface'
-// import { ChatMessage } from '@/components/ChatMessage'
-// import { Sidebar } from '@/components/Sidebar'
-// import { LoginModal } from '@/components/LoginModal'
-// import styles from './page.module.css'
-
-// export default function Home() {
-//   const [user, setUser] = useState<{ email: string } | null>(() => {
-//     if (typeof window !== 'undefined') {
-//       const saved = localStorage.getItem('sql_analyst_user')
-//       return saved ? JSON.parse(saved) : null
-//     }
-//     return null
-//   })
-
-//   const { chats, loading, error, sendMessage, clearChats, userSessions, selectSession } = useAnalystChat(user?.email)
-//   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-//   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
-//   const [hasPromptedLogin, setHasPromptedLogin] = useState(false)
-
-//   const scrollToBottom = () => {
-//     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-//   }
-
-//   useEffect(() => {
-//     if (chats.length > 0) {
-//       scrollToBottom()
-//     }
-//   }, [chats])
-
-//   // Trigger login modal automatically on 3rd query if not logged in
-//   useEffect(() => {
-//     if (chats.length >= 3 && !user && !hasPromptedLogin) {
-//       setIsLoginModalOpen(true)
-//       setHasPromptedLogin(true)
-//     }
-//   }, [chats.length, user, hasPromptedLogin])
-
-//   const handleLoginSuccess = (email: string) => {
-//     const userData = { email }
-//     setUser(userData)
-//     if (typeof window !== 'undefined') {
-//       localStorage.setItem('sql_analyst_user', JSON.stringify(userData))
-//     }
-//   }
-
-//   const handleLogout = () => {
-//     setUser(null)
-//     setHasPromptedLogin(false)
-//     if (typeof window !== 'undefined') {
-//       localStorage.removeItem('sql_analyst_user')
-//     }
-//     clearChats()
-//   }
-
-//   const isEmpty = chats.length === 0
-
-//   const sidebarHistory = chats.map((c) => ({
-//     id: c.id,
-//     message: c.message,
-//     timestamp: c.timestamp,
-//   }))
-
-//   return (
-//     <div className={styles.layout}>
-//       {/* Sidebar */}
-//       <Sidebar
-//         chatHistory={sidebarHistory}
-//         userSessions={userSessions}
-//         onNewChat={clearChats}
-//         onSelectChat={selectSession}
-//         user={user}
-//         onOpenLogin={() => setIsLoginModalOpen(true)}
-//         onLogout={handleLogout}
-//       />
-
-//       {/* Main Area */}
-//       <main className={styles.main}>
-//         {/* Top bar */}
-//         <header className={styles.topBar}>
-//           <div className={styles.topBarLeft}>
-//             {!isEmpty && (
-//               <h2 className={styles.threadTitle}>
-//                 {chats[0]?.message.slice(0, 50)}{chats[0]?.message.length > 50 ? '...' : ''}
-//               </h2>
-//             )}
-//           </div>
-//           <div className={styles.topBarRight}>
-//             {!user && chats.length >= 3 && (
-//               <button
-//                 className={styles.loginBannerBtn}
-//                 onClick={() => setIsLoginModalOpen(true)}
-//                 id="header-login-prompt-btn"
-//               >
-//                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-//                   <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-//                 </svg>
-//                 Sign In to Save History
-//               </button>
-//             )}
-
-//             {!isEmpty && (
-//               <button onClick={clearChats} className={styles.newThreadBtn} id="clear-btn">
-//                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-//                   <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-//                 </svg>
-//                 New thread
-//               </button>
-//             )}
-//           </div>
-//         </header>
-
-//         {/* Scrollable content */}
-//         <div className={`${styles.content} ${isEmpty ? styles.contentCentered : styles.contentScrollable}`}>
-//           {/* Chat messages */}
-//           {!isEmpty && (
-//             <div className={styles.messages}>
-//               <div className={styles.messagesInner}>
-//                 {chats.map((chat) => (
-//                   <ChatMessage
-//                     key={chat.id}
-//                     message={chat.message}
-//                     response={chat.response}
-//                     timestamp={chat.timestamp}
-//                   />
-//                 ))}
-//                 {loading && (
-//                   <ChatMessage
-//                     key="loading"
-//                     message=""
-//                     response=""
-//                     timestamp={new Date()}
-//                     isLoading
-//                   />
-//                 )}
-//                 <div ref={messagesEndRef} />
-//               </div>
-//             </div>
-//           )}
-
-//           {/* Input area */}
-//           <div className={`${styles.inputWrapper} ${isEmpty ? styles.inputWrapperCentered : styles.inputWrapperBottom}`}>
-//             <ChatInterface
-//               onSendMessage={async (msg) => { await sendMessage(msg) }}
-//               loading={loading}
-//               error={error}
-//               isEmpty={isEmpty}
-//             />
-//             {!isEmpty && (
-//               <p className={styles.disclaimer}>
-//                 SQL Analyst can make mistakes. Verify important queries before running.
-//               </p>
-//             )}
-//           </div>
-//         </div>
-//       </main>
-
-//       {/* Login Modal */}
-//       <LoginModal
-//         isOpen={isLoginModalOpen}
-//         onClose={() => setIsLoginModalOpen(false)}
-//         onLoginSuccess={handleLoginSuccess}
-//         queryCount={chats.length}
-//       />
-//     </div>
-//   )
-// }
-
-
-
-
-// 'use client'
-
-// import { useState, useRef, useEffect } from 'react'
-// import { useAnalystChat } from '@/lib/hooks'
-// import { ChatInterface } from '@/components/ChatInterface'
-// import { ChatMessage } from '@/components/ChatMessage'
-// import { Sidebar } from '@/components/Sidebar'
-// import { LoginModal } from '@/components/LoginModal'
-// import { SchemaModal } from '@/components/SchemaModal' // 👈 1. Import SchemaModal
-// import styles from './page.module.css'
-
-// export default function Home() {
-//   const [user, setUser] = useState<{ email: string } | null>(() => {
-//     if (typeof window !== 'undefined') {
-//       const saved = localStorage.getItem('sql_analyst_user')
-//       return saved ? JSON.parse(saved) : null
-//     }
-//     return null
-//   })
-
-//   const { chats, loading, error, sendMessage, clearChats, userSessions, selectSession } = useAnalystChat(user?.email)
-//   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-//   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
-//   const [hasPromptedLogin, setHasPromptedLogin] = useState(false)
-//   const [isSchemaOpen, setIsSchemaOpen] = useState(false) // 👈 State ready hai
-
-//   const scrollToBottom = () => {
-//     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-//   }
-
-//   useEffect(() => {
-//     if (chats.length > 0) {
-//       scrollToBottom()
-//     }
-//   }, [chats])
-
-//   // Trigger login modal automatically on 3rd query if not logged in
-//   useEffect(() => {
-//     if (chats.length >= 3 && !user && !hasPromptedLogin) {
-//       setIsLoginModalOpen(true)
-//       setHasPromptedLogin(true)
-//     }
-//   }, [chats.length, user, hasPromptedLogin])
-
-//   const handleLoginSuccess = (email: string) => {
-//     const userData = { email }
-//     setUser(userData)
-//     if (typeof window !== 'undefined') {
-//       localStorage.setItem('sql_analyst_user', JSON.stringify(userData))
-//     }
-//   }
-
-//   const handleLogout = () => {
-//     setUser(null)
-//     setHasPromptedLogin(false)
-//     if (typeof window !== 'undefined') {
-//       localStorage.removeItem('sql_analyst_user')
-//     }
-//     clearChats()
-//   }
-
-//   const isEmpty = chats.length === 0
-
-//   const sidebarHistory = chats.map((c) => ({
-//     id: c.id,
-//     message: c.message,
-//     timestamp: c.timestamp,
-//   }))
-
-  
-
-//   return (
-//     <div className={styles.layout}>
-//       {/* Sidebar */}
-//       <Sidebar
-//         chatHistory={sidebarHistory}
-//         userSessions={userSessions}
-//         onNewChat={clearChats}
-//         onSelectChat={selectSession}
-//         onOpenDatabase={() => setIsSchemaOpen(true)}
-//         user={user}
-//         onOpenLogin={() => setIsLoginModalOpen(true)}
-//         onLogout={handleLogout}
-//       />
-
-//       {/* Main Area */}
-//       <main className={styles.main}>
-//         {/* Top bar */}
-//         <header className={styles.topBar}>
-//           <div className={styles.topBarLeft}>
-//             {!isEmpty && (
-//               <h2 className={styles.threadTitle}>
-//                 {chats[0]?.message.slice(0, 50)}{chats[0]?.message.length > 50 ? '...' : ''}
-//               </h2>
-//             )}
-//           </div>
-//           <div className={styles.topBarRight}>
-//             {!user && chats.length >= 3 && (
-//               <button
-//                 className={styles.loginBannerBtn}
-//                 onClick={() => setIsLoginModalOpen(true)}
-//                 id="header-login-prompt-btn"
-//               >
-//                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-//                   <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-//                 </svg>
-//                 Sign In to Save History
-//               </button>
-//             )}
-
-//             {!isEmpty && (
-//               <button onClick={clearChats} className={styles.newThreadBtn} id="clear-btn">
-//                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-//                   <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-//                 </svg>
-//                 New thread
-//               </button>
-//             )}
-//           </div>
-//         </header>
-
-//         {/* Scrollable content */}
-//         <div className={`${styles.content} ${isEmpty ? styles.contentCentered : styles.contentScrollable}`}>
-//           {/* Chat messages */}
-//           {!isEmpty && (
-//             <div className={styles.messages}>
-//               <div className={styles.messagesInner}>
-//                 {chats.map((chat) => (
-//                   <ChatMessage
-//                     key={chat.id}
-//                     message={chat.message}
-//                     response={chat.response}
-//                     timestamp={chat.timestamp}
-//                   />
-//                 ))}
-//                 {loading && (
-//                   <ChatMessage
-//                     key="loading"
-//                     message=""
-//                     response=""
-//                     timestamp={new Date()}
-//                     isLoading
-//                   />
-//                 )}
-//                 <div ref={messagesEndRef} />
-//               </div>
-//             </div>
-//           )}
-
-//           {/* Input area */}
-//           <div className={`${styles.inputWrapper} ${isEmpty ? styles.inputWrapperCentered : styles.inputWrapperBottom}`}>
-//             <ChatInterface
-//               onSendMessage={async (msg) => { await sendMessage(msg) }}
-//               loading={loading}
-//               error={error}
-//               isEmpty={isEmpty}
-//             />
-//             {!isEmpty && (
-//               <p className={styles.disclaimer}>
-//                 SQL Analyst can make mistakes. Verify important queries before running.
-//               </p>
-//             )}
-//           </div>
-//         </div>
-//       </main>
-
-//       {/* Login Modal */}
-//       <LoginModal
-//         isOpen={isLoginModalOpen}
-//         onClose={() => setIsLoginModalOpen(false)}
-//         onLoginSuccess={handleLoginSuccess}
-//         queryCount={chats.length}
-//       />
-
-//       {/* 👈 2. Render Database Schema Modal */}
-//       <SchemaModal
-//         isOpen={isSchemaOpen}
-//         onClose={() => setIsSchemaOpen(false)}
-//       />
-
-      
-
-
-//     </div>
-//   )
-// }
-
-
-
-
-// 'use client'
-
-// import { useState, useRef, useEffect } from 'react'
-// import { useAnalystChat } from '@/lib/hooks'
-// import { ChatInterface } from '@/components/ChatInterface'
-// import { ChatMessage } from '@/components/ChatMessage'
-// import { Sidebar } from '@/components/Sidebar'
-// import { LoginModal } from '@/components/LoginModal'
-// import { SchemaModal } from '@/components/SchemaModal'
-// // import { HistoryModal } from '@/components/HistoryModal'
-
-// import { InsightsModal } from '@/components/InsightsModal'
-
-// import styles from './page.module.css'
-
-// export default function Home() {
-//   const [user, setUser] = useState<{ email: string } | null>(() => {
-//     if (typeof window !== 'undefined') {
-//       const saved = localStorage.getItem('sql_analyst_user')
-//       return saved ? JSON.parse(saved) : null
-//     }
-//     return null
-//   })
-
-  
-
-//   const {
-//     chats,
-//     loading,
-//     error,
-//     sendMessage,
-//     clearChats,
-//     userSessions,
-//     selectSession,
-//     deleteSession,
-//   } = useAnalystChat(user?.email)
-
-//   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-//   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
-//   const [hasPromptedLogin, setHasPromptedLogin] = useState(false)
-//   const [isSchemaOpen, setIsSchemaOpen] = useState(false)
-//   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
-
-//   const scrollToBottom = () => {
-//     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-//   }
-
-//   useEffect(() => {
-//     if (chats.length > 0) {
-//       scrollToBottom()
-//     }
-//   }, [chats])
-
-//   // Trigger login modal automatically on 3rd query if not logged in
-//   useEffect(() => {
-//     if (chats.length >= 3 && !user && !hasPromptedLogin) {
-//       setIsLoginModalOpen(true)
-//       setHasPromptedLogin(true)
-//     }
-//   }, [chats.length, user, hasPromptedLogin])
-
-//   const handleLoginSuccess = (email: string) => {
-//     const userData = { email }
-//     setUser(userData)
-//     if (typeof window !== 'undefined') {
-//       localStorage.setItem('sql_analyst_user', JSON.stringify(userData))
-//     }
-//   }
-
-//   const handleLogout = () => {
-//     setUser(null)
-//     setHasPromptedLogin(false)
-//     if (typeof window !== 'undefined') {
-//       localStorage.removeItem('sql_analyst_user')
-//     }
-//     clearChats()
-//   }
-
-//   const isEmpty = chats.length === 0
-
-//   const sidebarHistory = chats.map((c) => ({
-//     id: c.id,
-//     message: c.message,
-//     timestamp: c.timestamp,
-//   }))
-
-
-//   const [isInsightsOpen, setIsInsightsOpen] = useState(false)
-
-//   return (
-//     <div className={styles.layout}>
-//       {/* Sidebar */}
-//       <Sidebar
-//         chatHistory={sidebarHistory}
-//         userSessions={userSessions}
-//         onNewChat={clearChats}
-//         onSelectChat={selectSession}
-//         onDeleteSession={deleteSession}
-//         onOpenDatabase={() => setIsSchemaOpen(true)}
-
-//         onOpenInsights={() => setIsInsightsOpen(true)} // 👈 Open Dynamic Insights
-
-//         // onToggleHistory={() => {
-//         //   if (!user) {
-//         //     setIsLoginModalOpen(true)
-//         //   } else {
-//         //     setIsHistoryOpen(true)
-//         //   }
-//         // }}
-//         user={user}
-//         onOpenLogin={() => setIsLoginModalOpen(true)}
-//         onLogout={handleLogout}
-//       />
-
-//       {/* Main Area */}
-//       <main className={styles.main}>
-//         {/* Top bar */}
-//         <header className={styles.topBar}>
-//           <div className={styles.topBarLeft}>
-//             {!isEmpty && (
-//               <h2 className={styles.threadTitle}>
-//                 {chats[0]?.message.slice(0, 50)}
-//                 {chats[0]?.message.length > 50 ? '...' : ''}
-//               </h2>
-//             )}
-//           </div>
-//           <div className={styles.topBarRight}>
-//             {!user && chats.length >= 3 && (
-//               <button
-//                 className={styles.loginBannerBtn}
-//                 onClick={() => setIsLoginModalOpen(true)}
-//                 id="header-login-prompt-btn"
-//               >
-//                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-//                   <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-//                 </svg>
-//                 Sign In to Save History
-//               </button>
-//             )}
-
-//             {!isEmpty && (
-//               <button onClick={clearChats} className={styles.newThreadBtn} id="clear-btn">
-//                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-//                   <line x1="12" y1="5" x2="12" y2="19" />
-//                   <line x1="5" y1="12" x2="19" y2="12" />
-//                 </svg>
-//                 New thread
-//               </button>
-//             )}
-//           </div>
-//         </header>
-
-//         {/* Scrollable content */}
-//         <div className={`${styles.content} ${isEmpty ? styles.contentCentered : styles.contentScrollable}`}>
-//           {/* Chat messages */}
-//           {!isEmpty && (
-//             <div className={styles.messages}>
-//               <div className={styles.messagesInner}>
-//                 {chats.map((chat) => (
-//                   <ChatMessage
-//                     key={chat.id}
-//                     message={chat.message}
-//                     response={chat.response}
-//                     timestamp={chat.timestamp}
-//                   />
-//                 ))}
-//                 {loading && (
-//                   <ChatMessage
-//                     key="loading"
-//                     message=""
-//                     response=""
-//                     timestamp={new Date()}
-//                     isLoading
-//                   />
-//                 )}
-//                 <div ref={messagesEndRef} />
-//               </div>
-//             </div>
-//           )}
-
-//           {/* Input area */}
-//           <div className={`${styles.inputWrapper} ${isEmpty ? styles.inputWrapperCentered : styles.inputWrapperBottom}`}>
-//             <ChatInterface
-//               onSendMessage={async (msg) => {
-//                 await sendMessage(msg)
-//               }}
-//               loading={loading}
-//               error={error}
-//               isEmpty={isEmpty}
-//             />
-//             {!isEmpty && (
-//               <p className={styles.disclaimer}>
-//                 SQL Analyst can make mistakes. Verify important queries before running.
-//               </p>
-//             )}
-//           </div>
-//         </div>
-//       </main>
-
-//       {/* Login Modal */}
-//       <LoginModal
-//         isOpen={isLoginModalOpen}
-//         onClose={() => setIsLoginModalOpen(false)}
-//         onLoginSuccess={handleLoginSuccess}
-//         queryCount={chats.length}
-//       />
-
-//       {/* Database Schema Explorer Modal */}
-//       <SchemaModal
-//         isOpen={isSchemaOpen}
-//         onClose={() => setIsSchemaOpen(false)}
-//       />
-
-//       {/* Dynamic Insights Modal */}
-//       <InsightsModal
-//         isOpen={isInsightsOpen}
-//         onClose={() => setIsInsightsOpen(false)}
-//       />
-
-
-//     </div>
-//   )
-// }
-
-
-
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
-import { useUser } from '@clerk/nextjs'
-import { useAnalystChat } from '@/lib/hooks'
+import { useRef, useEffect, useState, useMemo, useCallback } from 'react'
+import { useAuth, useUser } from '@clerk/nextjs'
+import { useAnalystChat, useTheme, useUserProfile } from '@/lib/hooks'
+import { analysisService } from '@/lib/analysisService'
+import { ChartSpec, Chat } from '@/lib/types'
 import { ChatInterface } from '@/components/ChatInterface'
 import { ChatMessage } from '@/components/ChatMessage'
 import { Sidebar } from '@/components/Sidebar'
 import { SchemaModal } from '@/components/SchemaModal'
 import { InsightsModal } from '@/components/InsightsModal'
-
+import { GlossaryModal } from '@/components/GlossaryModal'
+import { AdminModal } from '@/components/AdminModal'
+import { UploadModal } from '@/components/UploadModal'
 import styles from './page.module.css'
 
 export default function Home() {
   const { user, isSignedIn } = useUser()
+  const { getToken } = useAuth()
   const userEmail = user?.primaryEmailAddress?.emailAddress
+  const { theme, toggleTheme } = useTheme()
+
+  const { profile, demoRole, setDemoRole } = useUserProfile(userEmail, getToken)
+  const effectiveDemoRole = profile?.demo_mode ? demoRole || profile.role : null
 
   const {
     chats,
+    pendingMessage,
+    streamStep,
     loading,
     error,
-    sendMessage,
-    clearChats,
+    sessionId,
     userSessions,
+    historySearch,
+    setHistorySearch,
+    sendMessage,
+    stopGeneration,
+    updateChatResult,
     selectSession,
+    clearChats,
+    refreshUserHistory,
+    renameSession,
     deleteSession,
-  } = useAnalystChat(userEmail)
+  } = useAnalystChat(userEmail, getToken, effectiveDemoRole)
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const [activeModal, setActiveModal] = useState<'none' | 'database' | 'insights' | 'glossary' | 'admin' | 'upload'>('none')
 
-  const [isSchemaOpen, setIsSchemaOpen] = useState(false)
-  const [isInsightsOpen, setIsInsightsOpen] = useState(false)
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
+  const authOpts = useMemo(
+    () => ({
+      userEmail: userEmail || 'guest',
+      demoRole: effectiveDemoRole,
+    }),
+    [userEmail, effectiveDemoRole],
+  )
 
   useEffect(() => {
-    if (chats.length > 0) {
-      scrollToBottom()
+    if (chats.length > 0 || pendingMessage) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
     }
-  }, [chats])
+  }, [chats, pendingMessage])
 
-  const isEmpty = chats.length === 0
+  const handleSearchHistory = useCallback(
+    (q: string) => {
+      setHistorySearch(q)
+      refreshUserHistory(q)
+    },
+    [setHistorySearch, refreshUserHistory],
+  )
 
-  const sidebarHistory = chats.map((c) => ({
-    id: c.id,
-    message: c.message,
-    timestamp: c.timestamp,
-  }))
+  const handlePinChart = useCallback(
+    async (spec: ChartSpec, sql?: string | null) => {
+      const token = await getToken().catch(() => null)
+      await analysisService.pinChart(spec, sql, { ...authOpts, authToken: token })
+    },
+    [authOpts, getToken],
+  )
+
+  const handleFeedback = useCallback(
+    async (rating: 1 | -1, messageId?: string | null) => {
+      const token = await getToken().catch(() => null)
+      await analysisService.submitFeedback(rating, sessionId, messageId || undefined, {
+        ...authOpts,
+        authToken: token,
+      })
+    },
+    [authOpts, getToken, sessionId],
+  )
+
+  const handleRunSql = useCallback(
+    async (sql: string, question: string) => {
+      const token = await getToken().catch(() => null)
+      return analysisService.runSql(sql, question, { ...authOpts, authToken: token })
+    },
+    [authOpts, getToken],
+  )
+
+  const handleShare = useCallback(
+    async (chat: Chat): Promise<string | null> => {
+      const token = await getToken().catch(() => null)
+      const res = await analysisService.createShare(
+        {
+          title: chat.message.slice(0, 80) || 'SQL Insight Report',
+          question: chat.message,
+          answer: chat.response,
+          sql_query: chat.sql,
+          columns: chat.columns || [],
+          rows: chat.rows || [],
+          chart: chat.chartSpec || null,
+        },
+        { ...authOpts, authToken: token },
+      )
+      return `${window.location.origin}/share/${res.share_id}`
+    },
+    [authOpts, getToken],
+  )
+
+  const isEmpty = chats.length === 0 && !pendingMessage
+  const activeView = activeModal === 'none' ? 'home' : activeModal
+  const firstQuestion = chats[0]?.message || pendingMessage || ''
 
   return (
     <div className={styles.layout}>
-      {/* Sidebar */}
       <Sidebar
-        chatHistory={sidebarHistory}
+        profile={profile}
+        demoRole={effectiveDemoRole}
+        onChangeDemoRole={setDemoRole}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         userSessions={userSessions}
+        historySearch={historySearch}
+        onSearchHistory={handleSearchHistory}
+        activeChatId={sessionId}
+        activeView={activeView}
         onNewChat={clearChats}
         onSelectChat={selectSession}
+        onRenameSession={renameSession}
         onDeleteSession={deleteSession}
-        onOpenDatabase={() => setIsSchemaOpen(true)}
-        onOpenInsights={() => setIsInsightsOpen(true)}
+        onOpenDatabase={() => setActiveModal('database')}
+        onOpenInsights={() => setActiveModal('insights')}
+        onOpenGlossary={() => setActiveModal('glossary')}
+        onOpenAdmin={() => setActiveModal('admin')}
+        onOpenUpload={() => setActiveModal('upload')}
       />
 
-      {/* Main Area */}
       <main className={styles.main}>
-        {/* Top bar */}
         <header className={styles.topBar}>
           <div className={styles.topBarLeft}>
             {!isEmpty && (
               <h2 className={styles.threadTitle}>
-                {chats[0]?.message.slice(0, 50)}
-                {chats[0]?.message.length > 50 ? '...' : ''}
+                {firstQuestion.slice(0, 50)}
+                {firstQuestion.length > 50 ? '...' : ''}
               </h2>
             )}
           </div>
           <div className={styles.topBarRight}>
             {!isSignedIn && chats.length >= 3 && (
-              <span className={styles.loginBannerText} style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                Sign in from the sidebar to persist your chat history
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                Sign in from the sidebar to sync history across devices
               </span>
             )}
-
             {!isEmpty && (
-              <button onClick={clearChats} className={styles.newThreadBtn} id="clear-btn">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                >
+              <button type="button" onClick={clearChats} className={styles.newThreadBtn} id="clear-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
@@ -694,31 +172,35 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Scrollable content */}
-        <div
-          className={`${styles.content} ${
-            isEmpty ? styles.contentCentered : styles.contentScrollable
-          }`}
-        >
-          {/* Chat messages */}
+        <div className={`${styles.content} ${isEmpty ? styles.contentCentered : styles.contentScrollable}`}>
           {!isEmpty && (
             <div className={styles.messages}>
               <div className={styles.messagesInner}>
                 {chats.map((chat) => (
                   <ChatMessage
                     key={chat.id}
-                    message={chat.message}
-                    response={chat.response}
-                    timestamp={chat.timestamp}
+                    chat={chat}
+                    onFollowUp={(q) => {
+                      sendMessage(q).catch(() => undefined)
+                    }}
+                    onRunSql={handleRunSql}
+                    onUpdateResult={updateChatResult}
+                    onPinChart={handlePinChart}
+                    onFeedback={handleFeedback}
+                    onShare={handleShare}
                   />
                 ))}
                 {loading && (
                   <ChatMessage
                     key="loading"
-                    message=""
-                    response=""
-                    timestamp={new Date()}
+                    chat={{
+                      id: 'loading',
+                      message: pendingMessage || '',
+                      response: '',
+                      timestamp: new Date(),
+                    }}
                     isLoading
+                    streamStep={streamStep}
                   />
                 )}
                 <div ref={messagesEndRef} />
@@ -726,39 +208,59 @@ export default function Home() {
             </div>
           )}
 
-          {/* Input area */}
-          <div
-            className={`${styles.inputWrapper} ${
-              isEmpty ? styles.inputWrapperCentered : styles.inputWrapperBottom
-            }`}
-          >
+          <div className={`${styles.inputWrapper} ${isEmpty ? styles.inputWrapperCentered : styles.inputWrapperBottom}`}>
             <ChatInterface
               onSendMessage={async (msg) => {
                 await sendMessage(msg)
               }}
+              onStop={stopGeneration}
               loading={loading}
               error={error}
               isEmpty={isEmpty}
+              roleLabel={profile?.role_label || 'Business Analyst'}
+              suggestedQueries={profile?.suggested_prompts}
             />
             {!isEmpty && (
               <p className={styles.disclaimer}>
-                SQL Analyst can make mistakes. Verify important queries before running.
+                SQL Analyst enforces read-only RBAC access. Verify important insights before sharing.
               </p>
             )}
           </div>
         </div>
       </main>
 
-      {/* Database Schema Explorer Modal */}
       <SchemaModal
-        isOpen={isSchemaOpen}
-        onClose={() => setIsSchemaOpen(false)}
+        isOpen={activeModal === 'database'}
+        onClose={() => setActiveModal('none')}
+        authOpts={authOpts}
+        onAskTable={(tbl) => {
+          sendMessage(`Summarize the data and key metrics in the ${tbl} table`).catch(() => undefined)
+        }}
       />
 
-      {/* Dynamic Insights Modal */}
       <InsightsModal
-        isOpen={isInsightsOpen}
-        onClose={() => setIsInsightsOpen(false)}
+        isOpen={activeModal === 'insights'}
+        onClose={() => setActiveModal('none')}
+        authOpts={authOpts}
+      />
+
+      <GlossaryModal
+        isOpen={activeModal === 'glossary'}
+        onClose={() => setActiveModal('none')}
+        authOpts={authOpts}
+      />
+
+      <AdminModal
+        isOpen={activeModal === 'admin'}
+        onClose={() => setActiveModal('none')}
+        authOpts={authOpts}
+        profile={profile}
+      />
+
+      <UploadModal
+        isOpen={activeModal === 'upload'}
+        onClose={() => setActiveModal('none')}
+        authOpts={authOpts}
       />
     </div>
   )
